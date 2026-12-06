@@ -158,6 +158,13 @@ button:disabled { opacity: .35; cursor: not-allowed; }
 .top .webui { color: #dfe8ff; background: var(--soft); border: 1px solid var(--soft-on); border-radius: 3px; padding: 1px 8px;
   text-decoration: none; font: bold 12px Arial; letter-spacing: 1px; }
 .top .webui:hover { background: var(--soft-on); color: #fff; }
+/* Rev 2026-12-06: Buy Me a Coffee donate link in the header */
+.top .topcoffee { color: #05080a; background: var(--title); border: 1px solid #05080a; border-radius: 3px; padding: 1px 8px;
+  text-decoration: none; font: bold 12px Arial; letter-spacing: 1px; white-space: nowrap; }
+.top .topcoffee:hover { background: #fff3b0; }
+.top .topcoffee .cf-short { display: none; }
+/* small screens (the 800x480 panel, phones): short label so the top bar does not grow */
+@media (max-width: 1279px) { .top .topcoffee .cf-full { display: none; } .top .topcoffee .cf-short { display: inline; } }
 /* DRO: the backplot takes whatever height is left */
 .fill { height: 100%; display: flex; flex-direction: column; }
 .fill .picker.tools { margin-top: 0; margin-bottom: 0; }

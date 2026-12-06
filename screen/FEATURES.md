@@ -1,6 +1,9 @@
 # REVTURN lathe screen: feature log
 
 ## 2026-12-06
+- **Donate link in the header** (0.1.1): a yellow "☕ Help support the development! Donate to the project!" link in
+  the top bar, next to BACKPLOT and ABOUT, opens https://buymeacoffee.com/revjmoney in a new tab. Rev asked for it. Under 1280 px wide
+  (the 800x480 panel, phones) it reads "☕ DONATE" so the top bar keeps its height; the full sentence shows on hover.
 - **AUTO ARRANGE for MIDI songs** (MUSIC > SONG, on by default; MANUAL PICKS still there and starts from the auto
   plan). Rev: "auto find all the notes and put them on the right motor and not leave anything out". Every track is
   classified (drums, bass, lead, vocals, other parts). X = the lead plus every other melodic part filling in wherever

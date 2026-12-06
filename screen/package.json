@@ -1,6 +1,6 @@
 {
   "name": "revturn-lathe-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "REVTURN by JMSCNC: lathe control screen served from the grblHAL ESP32 lathe.",

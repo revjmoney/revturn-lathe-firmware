@@ -56,7 +56,7 @@ const LAYOUT = `
 <div class="ctl">
   <div class="lcd">
     <div class="top">${BRAND_HTML}<span data-units>IN · DIA · G18</span><span data-tooltag>T1</span>
-      <span class="drybadge" data-drybadge hidden>DRY RUN</span><span data-conn class="bad">DISCONNECTED</span><span data-state>---</span><button class="webui" data-open-backplot title="Backplot window (Esc closes)">BACKPLOT</button><button class="webui" data-open-about title="About REVTURN">ABOUT</button></div>
+      <span class="drybadge" data-drybadge hidden>DRY RUN</span><span data-conn class="bad">DISCONNECTED</span><span data-state>---</span><a class="topcoffee" href="https://buymeacoffee.com/revjmoney" target="_blank" rel="noopener" title="Help support the development! Donate to the project!">☕ <span class="cf-full">Help support the development! Donate to the project!</span><span class="cf-short">DONATE</span></a><button class="webui" data-open-backplot title="Backplot window (Esc closes)">BACKPLOT</button><button class="webui" data-open-about title="About REVTURN">ABOUT</button></div>
     <div class="mode" data-mode-title>DRO</div>
     <div class="drotop"><div class="readout">
       <div class="row"><span class="ax">X</span><span class="val" data-dro="x">0.0000</span><span class="tag" data-dro="xt">DIA</span></div>
