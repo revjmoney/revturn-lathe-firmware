@@ -317,6 +317,17 @@ button:disabled { opacity: .35; cursor: not-allowed; }
 .music .mopt { font-size: 12px; color: var(--dim); display: flex; align-items: center; gap: 4px; }
 .music .mopt input[type=number] { width: 64px; background: #000; color: #dfe8ff; border: 1px solid #36506a; padding: 3px; }
 .music .mbtn { background: #1d2a36; color: #dfe8ff; border: 1px solid #36506a; border-radius: 4px; padding: 6px 10px; }
+.music .mranges { font-size: 12px; color: var(--dim); margin: 6px 0; }
+.music .mrange { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.music .mrbar { position: relative; flex: 0 0 160px; height: 10px; background: #0b1218; border: 1px solid #223; }
+.music .mrbar i { position: absolute; top: 0; bottom: 0; }
+.music .mrbar .mach { background: #1d3a2a; }
+.music .mrbar .notes { top: 2px; bottom: 2px; background: #9dff9d; }
+.music .mrbar .notes.z { background: #ffb347; }
+.music .mrbar .notes.c { background: #7fd4ff; }
+.music .mrange.bad { color: #ff6b6b; }
+.music .mtracks td.mused { color: var(--dim); white-space: nowrap; }
+.music .mtracks td.mused.bad { color: #ffb347; }
 .music .mgrid { border-collapse: collapse; margin: 6px 0; font-size: 12px; }
 .music .mgrid th { color: var(--dim); font-weight: normal; padding: 2px 4px; text-align: left; white-space: nowrap; }
 .music .mgrid td { padding: 2px; }

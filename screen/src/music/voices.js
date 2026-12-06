@@ -39,15 +39,17 @@ export function monoLine(notes, pick = 'high') {
     if (prev && prev.src === n && Math.abs(prev.t + prev.dur - a) < 1e-6) prev.dur += b2 - a;
     else out.push({ t: a, dur: b2 - a, key: n.key, src: n });
   }
-  return out.map(({ t, dur, key }) => ({ t, dur, key }));
+  // a note tagged with id / tr (track) keeps them, so the arranger can count which notes got played
+  return out.map(({ t, dur, key, src }) => (src.id != null ? { t, dur, key, id: src.id, tr: src.tr } : { t, dur, key }));
 }
 
 // shift a voice by whole octaves so most notes fit [loHz, hiHz]; notes still outside fold in by octaves and are
 // marked folded. Returns { notes: [{ t, dur, key, hz, folded }], shift (semitones), folded (count) }
-export function fitVoice(line, loHz, hiHz, transpose = 0) {
+// auto false = keep the octave the caller chose (an octave control): only notes outside the range fold in.
+export function fitVoice(line, loHz, hiHz, transpose = 0, auto = true) {
   if (!line.length) return { notes: [], shift: 0, folded: 0 };
   let best = 0, bestIn = -1;
-  for (let o = -4; o <= 4; o++) {
+  for (let o = -4; o <= 4 && auto; o++) {
     const inside = line.filter((n) => { const f = hzOf(n.key + transpose + 12 * o); return f >= loHz && f <= hiHz; }).length;
     if (inside > bestIn || (inside === bestIn && Math.abs(o) < Math.abs(best))) { bestIn = inside; best = o; }
   }
@@ -59,7 +61,7 @@ export function fitVoice(line, loHz, hiHz, transpose = 0) {
     while (f < loHz && f * 2 <= hiHz) { key += 12; f *= 2; fold = true; }
     const out = f > hiHz * 1.0001 || f < loHz * 0.9999;
     if (fold) folded++;
-    return { t: n.t, dur: n.dur, key, hz: f, folded: fold, outside: out };
+    return { t: n.t, dur: n.dur, key, hz: f, folded: fold, outside: out, ...(n.id != null ? { id: n.id, tr: n.tr } : {}) };
   });
   return { notes, shift, folded };
 }

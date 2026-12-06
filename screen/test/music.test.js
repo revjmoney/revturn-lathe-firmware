@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { parseMidi, writeMidi } from '../src/music/midi.js';
 import { autoRoles, monoLine, fitVoice, mergeShort, gmDrum, drumsToGrid, hzOf } from '../src/music/voices.js';
-import { machineFrom, rangeOf, buildSong, buildBeat, presetGrid, stepPieces, netTravel, KIT, MIN_MOVE, PRESETS, zDrumNotes } from '../src/music/build.js';
+import { machineFrom, autoMicro, FULL_PER_UNIT, rangeOf, buildSong, buildBeat, presetGrid, stepPieces, netTravel, KIT, MIN_MOVE, PRESETS, zDrumNotes } from '../src/music/build.js';
 import { startApp } from '../src/app.js';
 import { SONGS as BOOK_SONGS } from '../src/music/songs.js';
 import { registerMusic } from '../src/ui/music.js';
@@ -142,6 +142,11 @@ describe('MUSIC window', () => {
   let root, link, app, music, sent;
   const $ = (s) => root.querySelector(s);
   const click = (el) => el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  // 2026-12-06: SONG opens in AUTO ARRANGE; these tests use MANUAL PICKS with melody on X, bass on Z
+  const manualXZ = () => {
+    click(root.querySelector('[data-arrange="manual"]'));
+    const b = root.querySelector('[data-role="1"]'); b.value = 'z'; b.dispatchEvent(new Event('change', { bubbles: true }));
+  };
   beforeEach(() => {
     vi.useFakeTimers();
     document.body.innerHTML = '<div id="app"></div>';
@@ -168,6 +173,7 @@ describe('MUSIC window', () => {
     click($('[data-mode="MUSIC"]'));
     click(root.querySelector('[data-mtab="SONG"]'));
     music.loadMidi(odeMidi(), 'ode.mid');
+    manualXZ();
     const picks = [...root.querySelectorAll('[data-role]')].map((s) => s.value);
     expect(picks).toEqual(['x', 'z', 'off']);
     click(root.querySelector('[data-togrid]'));
@@ -178,6 +184,7 @@ describe('MUSIC window', () => {
     click($('[data-mode="MUSIC"]'));
     click(root.querySelector('[data-mtab="SONG"]'));
     music.loadMidi(odeMidi(), 'ode.mid');
+    manualXZ();
     const go = $('[data-go]');
     click(go); await vi.advanceTimersByTimeAsync(20);
     expect(root.querySelector('[data-mprev]').hidden).toBe(false);
@@ -242,5 +249,25 @@ describe('song book (public domain, arranged by JMSCNC)', () => {
     const x = voiceNotes(SONGS.find((s) => s.id === 'mountain-king'), 'x');
     expect(x[0].dur).toBeCloseTo(0.3, 6);
     expect(x[x.length - 10].dur).toBeLessThan(0.15);
+  });
+});
+
+describe('microsteps (2026-12-05: Z went to 16x, C to 4x)', () => {
+  it('works the microsteps out from steps/unit, so the pitch never moves', () => {
+    const z32 = machineFrom(new Map([[102, '1932']])), z16 = machineFrom(new Map([[102, '966']]));
+    expect(z32.micro.z).toBe(32); expect(z16.micro.z).toBe(16);
+    expect(z16.hz.Z).toBeCloseTo(z32.hz.Z, 6);
+    expect(z16.hz.Z).toBeCloseTo(25.5588, 3);         // Hz per ipm, same as the 11-11 tuning
+  });
+  it('C at 4x and 8x both sing 10 Hz per rpm', () => {
+    expect(machineFrom(new Map([[103, '6.667']])).micro.c).toBe(4);
+    expect(machineFrom(new Map([[103, '6.667']])).hz.C).toBeCloseTo(10, 2);
+    expect(machineFrom(new Map([[103, '13.333']])).hz.C).toBeCloseTo(10, 2);
+  });
+  it('X 800 steps/mm is 16x, and a typed microstep still wins over AUTO', () => {
+    expect(machineFrom(new Map([[100, '800']])).micro.x).toBe(16);
+    expect(machineFrom(new Map([[102, '966']]), { z: 32 }).micro.z).toBe(32);
+    expect(machineFrom(new Map([[102, '966']]), { z: 0 }).micro.z).toBe(16);
+    expect(autoMicro(800, FULL_PER_UNIT.X)).toBe(16);
   });
 });

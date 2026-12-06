@@ -14,10 +14,18 @@ export const MIN_MOVE = 0.010;                                 // in (Rev: ".010
 const r4 = (n) => n.toFixed(4);
 const r3 = (n) => n.toFixed(3);
 
-// machine numbers from the grblHAL settings (values Map id -> string) plus microsteps (not known to grblHAL)
+// Full steps per unit of the REVTURN mechanics (measured 2026-11-08..12, do not change with the driver DIPs):
+//   X 50 per mm (direct, 8 mm lead), Z 60.375 per mm (T8 8 mm lead, belt ~2.4:1), C 600 per rev (6:1 belt) = 5/3 per deg.
+// grblHAL does not know the microstep DIP setting, so it is worked out from steps/unit / full steps/unit, rounded to a
+// power of two (Z 966 -> 16x, 1932 -> 32x; C 6.667 -> 4x, 13.333 -> 8x). A microstep option > 0 overrides it.
+export const FULL_PER_UNIT = { X: 50, Z: 60.375, C: 600 / 360 };
+export const autoMicro = (stepsPerUnit, fullPerUnit) => 2 ** Math.max(0, Math.round(Math.log2(stepsPerUnit / fullPerUnit)));
+
+// machine numbers from the grblHAL settings (values Map id -> string) plus microsteps (0 / missing = AUTO)
 export function machineFrom(values, micro = {}) {
   const v = (id, d) => { const x = Number(values?.get?.(id)); return Number.isFinite(x) && x > 0 ? x : d; };
-  const mx = micro.x ?? 16, mz = micro.z ?? 32, mc = micro.c ?? 8;
+  const pick = (m, steps, full) => (Number(m) > 0 ? Number(m) : autoMicro(steps, full));
+  const mx = pick(micro.x, v(100, 800), FULL_PER_UNIT.X), mz = pick(micro.z, v(102, 1932), FULL_PER_UNIT.Z), mc = pick(micro.c, v(103, 13.333), FULL_PER_UNIT.C);
   return {
     hz: { X: (25.4 / 60) * (v(100, 800) / mx), Z: (25.4 / 60) * (v(102, 1932) / mz), C: (v(103, 13.333) * 360) / mc / 60 },
     max: { X: v(110, 1016) / 25.4, Z: v(112, 558.8) / 25.4, C: v(113, 99000) / 360 },  // ipm (C: rpm)

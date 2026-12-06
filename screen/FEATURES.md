@@ -1,5 +1,29 @@
 # REVTURN lathe screen: feature log
 
+## 2026-12-06
+- **AUTO ARRANGE for MIDI songs** (MUSIC > SONG, on by default; MANUAL PICKS still there and starts from the auto
+  plan). Rev: "auto find all the notes and put them on the right motor and not leave anything out". Every track is
+  classified (drums, bass, lead, vocals, other parts). X = the lead plus every other melodic part filling in wherever
+  X is free, one note at a time, kept in its written octave unless the solos pass the X max (then whole octaves
+  down, no folding). With drums: Z = kick + snare (toms as snare) as out-and-back thumps, the CHUCK = the bass line
+  (+3 octaves, repeated notes tied so C never reverses). No drums: Z = the bass moved into the smooth 12..20 ipm band,
+  repeated notes tied, centred on work Z0 with a ±2.4 in box (the program first moves Z to the centre), and the CHUCK
+  = vocals / backing vocals (+2 octaves) or the part that would lose most notes under the lead. A **USED** column and
+  a total show, per track, how many notes play on X / Z / C, how many are folded and how many are DROPPED. Logic in
+  `src/music/autoarrange.js`, tests in `test/auto-arrange.test.js`. Same rules as `tools/resonance/gen-gp-trio.mjs`.
+
+## 2026-12-05
+- **MIDI songs in three voices** (MUSIC > SONG): every MIDI track can now play on X MELODY, Z BASS, the CHUCK, or OFF.
+  A chuck track makes a three-voice program (`buildTrio`): C moves as an axis inside the same G1 lines as X and Z,
+  so chuck notes never pause the slides (no M3/M4 S per note; every spindle command flushes the planner). New
+  **OCTAVE** pick per track: AUTO (the voice shifts by whole octaves to fit its motor, as before) or -3..+3, which
+  the voice keeps (notes past the motor fold in by octaves and are counted). A **range preview** under the track list
+  shows each voice's lowest..highest note in ipm (X, Z) or chuck rpm against what the motor can play, with
+  folded / OUTSIDE counts. **DOWNLOAD .nc** in the preview saves the built program (named after the MIDI file).
+  Without a chuck track the program is byte for byte the same as before. The three-voice kind has no dolphin intro.
+  Logic in `src/music/midisong.js`, tests in `test/midi-trio.test.js`.
+- **Music tuning follows the microstep DIPs:** microsteps worked out from steps/unit (X/Z/C MICROSTEP 0 = AUTO).
+
 ## 2026-11-24
 - **Gang plate** (SET UP screen, for lathes with every tool on one plate): with "Gang plate ON", a tool change in
   a cycle or program no longer stops (no `M5`, no `M0`). It emits `G0 X<clearance dia>` (T1 frame) so the slide backs
